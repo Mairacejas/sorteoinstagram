@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sorteador de Instagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --dark: #0D0D0D;
+      --dark2: #141414;
+      --dark3: #1C1C1C;
+      --cream: #F5EDD6;
+      --text: #E8DFC8;
+      --muted: #7A7060;
+    }
+
+    body {
+      background: var(--dark);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: -200px; left: -200px;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(201,168,76,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -200px; right: -200px;
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* HEADER */
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 5px 16px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    h1 span {
+      color: var(--gold);
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* CARD */
+    .card {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(201,168,76,0.2);
+    }
+
+    /* TEXTAREA */
+    textarea {
+      width: 100%;
+      background: var(--dark3);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 14px 16px;
+      resize: vertical;
+      min-height: 160px;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: rgba(201,168,76,0.4);
+    }
+
+    textarea::placeholder { color: var(--muted); }
+
+    .hint {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    /* FILTERS */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .filter-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      user-select: none;
+    }
+
+    .toggle-box {
+      width: 18px; height: 18px;
+      border: 1.5px solid rgba(201,168,76,0.5);
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .filter-toggle input { display: none; }
+
+    .filter-toggle input:checked + .toggle-box {
+      background: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .toggle-box svg {
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.15s;
+    }
+
+    .filter-toggle input:checked + .toggle-box svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* BOTÓN PRINCIPAL */
+    .btn-sortear {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border: none;
+      border-radius: 12px;
+      color: var(--dark);
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: all 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-sortear::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.15);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-sortear:hover::before { opacity: 1; }
+    .btn-sortear:active { transform: scale(0.98); }
+    .btn-sortear:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* STATS */
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.1);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* GANADOR */
+    .winner-card {
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 16px;
+      padding: 32px 28px;
+      text-align: center;
+      margin-bottom: 16px;
+      display: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .winner-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .winner-card.visible { display: block; animation: fadeUp 0.5s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .winner-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .winner-label {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .winner-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 900;
+      color: var(--cream);
+      margin-bottom: 16px;
+      word-break: break-word;
+    }
+
+    .btn-nuevo {
+      display: inline-block;
+      padding: 10px 24px;
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 8px;
+      color: var(--gold);
+      font-size: 13px;
+      cursor: pointer;
+      background: transparent;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-nuevo:hover {
+      background: rgba(201,168,76,0.1);
+    }
+
+    /* RULETA ANIMADA */
+    .roulette {
+      display: none;
+      text-align: center;
+      padding: 32px;
+      background: var(--dark2);
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 16px;
+      margin-bottom: 16px;
+    }
+
+    .roulette.visible { display: block; }
+
+    .roulette-name {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      color: var(--gold-light);
+      min-height: 2.4rem;
+      animation: flicker 0.1s infinite;
+    }
+
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .roulette-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* LISTA PARTICIPANTES */
+    .participants-list {
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 12px;
+      padding-right: 4px;
+    }
+
+    .participants-list::-webkit-scrollbar { width: 4px; }
+    .participants-list::-webkit-scrollbar-track { background: transparent; }
+    .participants-list::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+
+    .participant-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      transition: background 0.1s;
+    }
+
+    .participant-item:hover { background: rgba(255,255,255,0.03); }
+
+    .participant-dot {
+      width: 6px; height: 6px;
+      background: var(--gold);
+      border-radius: 50%;
+      flex-shrink: 0;
+      opacity: 0.5;
+    }
+
+    /* HISTORIAL */
+    .history-list { margin-top: 8px; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .history-num {
+      font-family: 'Playfair Display', serif;
+      color: var(--gold);
+      font-size: 15px;
+      margin-right: 10px;
+    }
+
+    .history-name { flex: 1; }
+
+    .history-badge {
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 20px 0;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    footer span { color: var(--gold); }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="badge">🎁 Sorteo oficial</div>
+    <h1>Sorteador de<br/><span>Instagram</span></h1>
+    <p class="subtitle">Elegí tu ganador de forma transparente y aleatoria</p>
+  </header>
+
+  <!-- PARTICIPANTES -->
+  <div class="card">
+    <div class="card-title">✍️ Participantes</div>
+    <textarea id="inputParticipantes" placeholder="Pegá aquí los comentarios o nombres, uno por línea.
+
+Ejemplo:
+@maria_flores
+@juan.perez
+@sol_gomez123"></textarea>
+    <p class="hint">Podés pegar directamente los comentarios de Instagram. El programa extrae los @usuarios automáticamente.</p>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="card">
+    <div class="card-title">⚙️ Opciones</div>
+    <div class="filters">
+      <label class="filter-toggle">
+        <input type="checkbox" id="filtroArroba" checked/>
+        <span class="toggle-box">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <path d="M1 4L3.5 6.5L9 1" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        Solo extraer @usuarios
+      </label>
+      <label class="filter-toggle">
+        <input type="checkbox" id="filtroDuplicados" checked/>
+        <span class="toggle-box">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <path d="M1 4L3.5 6.5L9 1" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        Eliminar duplicados
+      </label>
+      <label class="filter-toggle">
+        <input type="checkbox" id="filtroHistorial" checked/>
+        <span class="toggle-box">
+          <svg width="10" height="8" viewBox="0 0 10 8" fill="none">
+            <path d="M1 4L3.5 6.5L9 1" stroke="#0D0D0D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        Excluir ganadores anteriores
+      </label>
+    </div>
+  </div>
+
+  <!-- PREVIEW PARTICIPANTES -->
+  <div class="card" id="cardPreview" style="display:none">
+    <div class="card-title">👥 Participantes cargados</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="statUnicos">0</div>
+        <div class="stat-label">Únicos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="statValidos">0</div>
+        <div class="stat-label">Válidos</div>
+      </div>
+    </div>
+    <div class="participants-list" id="listaParticipantes"></div>
+  </div>
+
+  <!-- BOTÓN -->
+  <button class="btn-sortear" id="btnSortear" onclick="sortear()">
+    🎲 ¡Realizar Sorteo!
+  </button>
+
+  <!-- RULETA -->
+  <div class="roulette" id="roulette">
+    <div class="roulette-label">sorteando...</div>
+    <div class="roulette-name" id="rouletteName">@...</div>
+  </div>
+
+  <!-- GANADOR -->
+  <div class="winner-card" id="winnerCard">
+    <span class="winner-icon">🏆</span>
+    <div class="winner-label">🎉 ¡Ganador/a del sorteo!</div>
+    <div class="winner-name" id="winnerName">—</div>
+    <button class="btn-nuevo" onclick="sortearNuevo()">↩ Elegir otro ganador</button>
+  </div>
+
+  <!-- HISTORIAL -->
+  <div class="card" id="cardHistorial">
+    <div class="card-title">📋 Historial de ganadores</div>
+    <div class="history-list" id="historialLista">
+      <div class="empty-msg">Aún no se realizó ningún sorteo</div>
+    </div>
+  </div>
+
+</div>
+
+<footer>Sorteador creado para <span>Brook Brothers & Bodega Iaccarini</span> 🥃</footer>
+
+<script>
+  let historial = [];
+  let participantesValidos = [];
+
+  const inputEl = document.getElementById('inputParticipantes');
+  const cardPreview = document.getElementById('cardPreview');
+  const listaEl = document.getElementById('listaParticipantes');
+  const statTotal = document.getElementById('statTotal');
+  const statUnicos = document.getElementById('statUnicos');
+  const statValidos = document.getElementById('statValidos');
+  const btnSortear = document.getElementById('btnSortear');
+  const roulette = document.getElementById('roulette');
+  const rouletteName = document.getElementById('rouletteName');
+  const winnerCard = document.getElementById('winnerCard');
+  const winnerName = document.getElementById('winnerName');
+  const historialLista = document.getElementById('historialLista');
+
+  inputEl.addEventListener('input', actualizarPreview);
+  document.getElementById('filtroArroba').addEventListener('change', actualizarPreview);
+  document.getElementById('filtroDuplicados').addEventListener('change', actualizarPreview);
+  document.getElementById('filtroHistorial').addEventListener('change', actualizarPreview);
+
+  function extraerParticipantes(texto) {
+    const usarArroba = document.getElementById('filtroArroba').checked;
+    const eliminarDupl = document.getElementById('filtroDuplicados').checked;
+    const excluirHistorial = document.getElementById('filtroHistorial').checked;
+
+    let todos = [];
+
+    if (usarArroba) {
+      // Extrae todos los @usuario del texto
+      const matches = texto.match(/@[\w.]+/g) || [];
+      todos = matches.map(m => m.toLowerCase());
+    } else {
+      // Una línea = un participante
+      todos = texto.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    }
+
+    let unicos = eliminarDupl ? [...new Set(todos)] : todos;
+
+    let validos = excluirHistorial
+      ? unicos.filter(p => !historial.map(h => h.toLowerCase()).includes(p.toLowerCase()))
+      : unicos;
+
+    return { todos, unicos, validos };
+  }
+
+  function actualizarPreview() {
+    const texto = inputEl.value.trim();
+    if (!texto) {
+      cardPreview.style.display = 'none';
+      participantesValidos = [];
+      return;
+    }
+
+    const { todos, unicos, validos } = extraerParticipantes(texto);
+    participantesValidos = validos;
+
+    statTotal.textContent = todos.length;
+    statUnicos.textContent = unicos.length;
+    statValidos.textContent = validos.length;
+
+    listaEl.innerHTML = validos.length === 0
+      ? '<div class="empty-msg">Sin participantes válidos</div>'
+      : validos.map(p => `
+          <div class="participant-item">
+            <div class="participant-dot"></div>
+            <span>${p}</span>
+          </div>`).join('');
+
+    cardPreview.style.display = 'block';
+  }
+
+  function sortear() {
+    actualizarPreview();
+
+    if (participantesValidos.length === 0) {
+      alert('No hay participantes válidos para sortear. Revisá la lista.');
+      return;
+    }
+
+    btnSortear.disabled = true;
+    winnerCard.classList.remove('visible');
+    roulette.classList.add('visible');
+
+    const duracion = 2800;
+    const inicio = Date.now();
+
+    const intervalo = setInterval(() => {
+      const transcurrido = Date.now() - inicio;
+      const progreso = transcurrido / duracion;
+      // Desacelera al final
+      const delay = 60 + progreso * 180;
+      const idx = Math.floor(Math.random() * participantesValidos.length);
+      rouletteName.textContent = participantesValidos[idx];
+
+      if (transcurrido >= duracion) {
+        clearInterval(intervalo);
+        const ganadorIdx = Math.floor(Math.random() * participantesValidos.length);
+        const ganador = participantesValidos[ganadorIdx];
+
+        setTimeout(() => {
+          roulette.classList.remove('visible');
+          mostrarGanador(ganador);
+          btnSortear.disabled = false;
+        }, 300);
+      }
+    }, 100);
+  }
+
+  function mostrarGanador(ganador) {
+    historial.push(ganador);
+    winnerName.textContent = ganador;
+    winnerCard.classList.add('visible');
+    winnerCard.style.display = 'block';
+    actualizarHistorial();
+    actualizarPreview();
+    winnerCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function sortearNuevo() {
+    winnerCard.classList.remove('visible');
+    setTimeout(() => { winnerCard.style.display = 'none'; sortear(); }, 300);
+  }
+
+  function actualizarHistorial() {
+    if (historial.length === 0) {
+      historialLista.innerHTML = '<div class="empty-msg">Aún no se realizó ningún sorteo</div>';
+      return;
+    }
+
+    historialLista.innerHTML = historial.map((nombre, i) => `
+      <div class="history-item">
+        <span class="history-num">#${i + 1}</span>
+        <span class="history-name">${nombre}</span>
+        <span class="history-badge">${i === historial.length - 1 ? '✨ Último' : 'Anterior'}</span>
+      </div>`).join('');
+  }
+</script>
+</body>
+</html>
